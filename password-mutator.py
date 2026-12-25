@@ -18,9 +18,18 @@ def collect_inputs() -> list[str]:
             values.append(word)
     return values
 
+def generate_passwords(values: list[str]) -> list[str]:
+    passwords = []
+    for value in values:
+        for suffix in COMMON_SUFFIXES:
+            passwords.append(f"{value}{suffix}")
+    return passwords
+
 def main():
     values = collect_inputs()
-    print(values)
+    passwords = generate_passwords(values)
+    for password in passwords:
+        print(password)
 
 if __name__ == "__main__":
     main()
