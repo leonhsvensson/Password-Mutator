@@ -16,7 +16,7 @@ Instructions for agents working in this repository.
 
 ## Security checks
 
-- **No secret persistence:** never write entered values or generated passwords to files, logs, environment variables, caches, or git. Print results to stdout only and do not echo raw input back.
+- **No secret persistence:** never write entered values or generated passwords to files, logs, environment variables, caches, or git, except for an explicit, user-initiated option that saves generated candidates to a text file for later use. Print results to stdout by default and do not echo raw input back. Entered values must never be persisted.
 - **No network or subprocess:** do not import or use `socket`, `urllib`, `http`, `requests`, `subprocess`, `os.system`, or any other outbound/execution mechanism. The script must stay purely local and offline.
 - **Input and output limits:** enforce bounded input (line length, number of collected values) and bounded output (maximum generated candidates) so malformed or oversized input cannot exhaust memory or flood stdout. Fail or truncate gracefully with a clear message.
 - **Explicit authorization note:** keep a visible notice in the script header and `README.md` stating that the tool is for personal use or testing with written authorization only. When adding features, ensure they cannot be used to target third-party systems or accounts.
@@ -28,6 +28,6 @@ Before finishing a change:
 1. `python3 -m py\_compile password-mutator.py` succeeds.
 2. All imports are from the Python standard library, and no new files or modules are added.
 3. All functions have type hints.
-4. No file writes, network calls, subprocess calls, or logging of secrets exist.
+4. No implicit file writes, network calls, subprocess calls, or logging of secrets exist; the only permitted file write is explicit, user-initiated output of generated candidates to a text file, and entered values are never persisted.
 5. Input and output limits are enforced and tested with oversized input.
 6. Authorization notice remains present in the script and README.
