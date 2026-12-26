@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 
-COMMON_SUFFIXES = ["", "1", "123", "1234", "!", "2024", "2025", "2026"]
+COMMON_SUFFIXES = ["", "1", "123", "1234", "!", "!!", "2024", "2025", "2026"]
 
 def collect_inputs() -> list[str]:
     print("Write known information (press Enter on an empty line to finish):")
