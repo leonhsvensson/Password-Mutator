@@ -1,0 +1,1 @@
+The long-term goal of password-mutator is to support authorized security testing by generating predictable password variants from known information locally. It is built for security professionals working with written authorization who need quick, auditable candidate lists. It must never target other people's systems, accounts, or credentials without explicit authorization.
