@@ -23,12 +23,26 @@ def collect_inputs() -> list[str]:
     return values
 
 
+def case_variants(word: str) -> list[str]:
+    variants = [
+        word.lower(),
+        word.upper(),
+        word.capitalize(),
+    ]
+    # Bevara ordningen och ta bort dubbletter (t.ex. om "123" eller "LEON" redan matchar)
+    return list(dict.fromkeys(variants))
+
+
 def generate_passwords(values: list[str]) -> list[str]:
-    passwords = []
+    passwords: list[str] = []
+
     for value in values:
-        for suffix in COMMON_SUFFIXES:
-            passwords.append(f"{value}{suffix}")
-    return passwords
+        for variant in case_variants(value):
+            for suffix in COMMON_SUFFIXES:
+                passwords.append(f"{variant}{suffix}")
+
+    return list(dict.fromkeys(passwords))
+
 
 def main():
     values = collect_inputs()
