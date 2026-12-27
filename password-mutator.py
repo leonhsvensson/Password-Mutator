@@ -7,6 +7,7 @@ against third-party systems or accounts without explicit written permission.
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -149,6 +150,14 @@ def write_passwords(output: Path, passwords: list[str]) -> bool:
 
 def main() -> None:
     """Run the interactive flow: collect inputs, show candidates, optionally save."""
+    parser = argparse.ArgumentParser(
+        description="Display password variants locally. For personal use or testing "
+        "with written authorization only.",
+        epilog="Run without arguments for interactive mode. Separate words with "
+        "spaces or commas and submit a blank line to finish. Saving is optional.",
+        allow_abbrev=False,
+    )
+    parser.parse_args()
     check_environment()
     values = collect_inputs()
     if not values:

@@ -10,6 +10,8 @@ Python 3.10+ on Linux, macOS, or Windows.
 
 ## Usage
 
+Run `python3 password-mutator.py --help` (or `-h`) to show instructions and exit.
+
 ```bash
 python3 password-mutator.py
 # or directly on Unix:
