@@ -4,10 +4,16 @@ For personal use or testing with written authorization only. Do not use this too
 
 Generates case and suffix variants of known words locally, in a deterministic order and without duplicates.
 
+## Requirements
+
+Python 3.10+ on Linux, macOS, or Windows.
+
 ## Usage
 
 ```bash
 python3 password-mutator.py
+# or directly on Unix:
+./password-mutator.py
 ```
 
 Enter known words separated by spaces or commas, then press Enter on an empty line. The generated candidates are printed to stdout.
