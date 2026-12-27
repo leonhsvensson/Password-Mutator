@@ -157,12 +157,15 @@ def main() -> None:
         "spaces or commas and submit a blank line to finish. Saving is optional.",
         allow_abbrev=False,
     )
-    parser.parse_args()
+    parser.add_argument(
+        "--stats", action="store_true",
+        help="report the number of unique candidates printed to the terminal",
+    )
+    args = parser.parse_args()
     check_environment()
     values = collect_inputs()
     if not values:
         print("No values entered.")
-        return
 
     passwords, truncated = generate_passwords(values)
     if truncated:
@@ -170,6 +173,13 @@ def main() -> None:
 
     for password in passwords:
         print(password)
+
+    if args.stats:
+        sys.stdout.flush()
+        print(f"Total unique candidates: {len(passwords)}", file=sys.stderr)
+
+    if not passwords:
+        return
 
     if ask_yes_no("Save these candidates to a text file? (Y/N): "):
         output = ask_output_path()
