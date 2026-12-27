@@ -5,12 +5,23 @@ For personal use or testing with written authorization only. Do not use this too
 against third-party systems or accounts without explicit written permission.
 """
 
+from __future__ import annotations
+
+import sys
 from pathlib import Path
 
 COMMON_SUFFIXES = ["", "1", "123", "1234", "!", "!!", "2024", "2025", "2026"]
 MAX_LINE_LENGTH = 200
 MAX_VALUES = 50
 MAX_PASSWORDS = 1000
+
+
+def check_environment() -> None:
+    """Verify Python version and OS before reading input."""
+    if sys.version_info < (3, 10):
+        sys.exit("Error: Python 3.10 or newer is required.")
+    if sys.platform not in ("linux", "darwin", "win32"):
+        sys.exit("Error: only Linux, macOS, and Windows are supported.")
 
 
 def collect_inputs() -> list[str]:
@@ -138,6 +149,7 @@ def write_passwords(output: Path, passwords: list[str]) -> bool:
 
 def main() -> None:
     """Run the interactive flow: collect inputs, show candidates, optionally save."""
+    check_environment()
     values = collect_inputs()
     if not values:
         print("No values entered.")
