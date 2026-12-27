@@ -10,6 +10,9 @@ Python 3.10+ on Linux, macOS, or Windows.
 
 ## Usage
 
+Run `python3 password-mutator.py --help` (or `-h`) to show instructions and exit.
+Run `python3 password-mutator.py --stats` to print the unique candidate count to stderr after deduplication and the output limit. The count is excluded from saved files.
+
 ```bash
 python3 password-mutator.py
 # or directly on Unix:
