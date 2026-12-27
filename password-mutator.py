@@ -1,9 +1,24 @@
 #!/usr/bin/env python3
+"""Generate password candidates from known information for authorized security testing.
+
+For personal use or testing with written authorization only. Do not use this tool
+against third-party systems or accounts without explicit written permission.
+"""
+
 from pathlib import Path
 
-COMMON_SUFFIXES = ["", "1", "123", "1234", "!", "2024", "2025", "2026"]
+COMMON_SUFFIXES = ["", "1", "123", "1234", "!", "!!", "2024", "2025", "2026"]
+MAX_LINE_LENGTH = 200
+MAX_VALUES = 50
+MAX_PASSWORDS = 1000
+
 
 def collect_inputs() -> list[str]:
+    """Read known words from stdin until an empty line, enforcing input limits.
+
+    Splits each line on commas/spaces and returns values in the order entered.
+    Returns an empty list if a line is too long; stops at MAX_VALUES otherwise.
+    """
     print("Write known information (press Enter on an empty line to finish):")
     values: list[str] = []
 
@@ -16,14 +31,26 @@ def collect_inputs() -> list[str]:
         if not raw:
             break
 
+        if len(raw) > MAX_LINE_LENGTH:
+            print(f"Error: input line exceeds {MAX_LINE_LENGTH} characters; stopping.")
+            return []
+
         # Dela upp på kommatecken/mellanslag om du skriver flera saker på en rad
         parts = [part.strip() for part in raw.replace(",", " ").split() if part.strip()]
+        if len(values) + len(parts) > MAX_VALUES:
+            remaining = MAX_VALUES - len(values)
+            if remaining > 0:
+                values.extend(parts[:remaining])
+            print(f"Limit reached: at most {MAX_VALUES} values are collected.")
+            break
+
         values.extend(parts)
 
     return values
 
 
 def case_variants(word: str) -> list[str]:
+    """Return lowercase, uppercase, and capitalized forms without duplicates."""
     variants = [
         word.lower(),
         word.upper(),
@@ -33,7 +60,11 @@ def case_variants(word: str) -> list[str]:
     return list(dict.fromkeys(variants))
 
 
-def generate_passwords(values: list[str]) -> list[str]:
+def generate_passwords(values: list[str]) -> tuple[list[str], bool]:
+    """Build unique case/suffix candidates in deterministic order, capped at MAX_PASSWORDS.
+
+    Returns the candidate list and a flag telling whether the cap truncated it.
+    """
     passwords: list[str] = []
 
     for value in values:
@@ -41,18 +72,89 @@ def generate_passwords(values: list[str]) -> list[str]:
             for suffix in COMMON_SUFFIXES:
                 passwords.append(f"{variant}{suffix}")
 
-    return list(dict.fromkeys(passwords))
+    # dict.fromkeys removes duplicates while preserving first-seen order.
+    passwords = list(dict.fromkeys(passwords))
+    truncated = len(passwords) > MAX_PASSWORDS
+    return passwords[:MAX_PASSWORDS], truncated
 
 
-def main():
+def ask_yes_no(prompt: str) -> bool:
+    """Ask for a Y/N answer, returning True for yes.
+
+    Re-prompts on anything else; empty input or EOF is treated as no.
+    """
+    while True:
+        try:
+            answer = input(prompt).strip().lower()
+        except EOFError:
+            return False
+
+        if answer in ("y", "yes"):
+            return True
+        if answer in ("n", "no", ""):
+            return False
+        print("Please answer Y or N.")
+
+
+def ask_output_path() -> Path | None:
+    """Ask for the destination file name, or return None to cancel / on bad input."""
+    try:
+        raw = input("File name (press Enter to cancel): ").strip()
+    except EOFError:
+        return None
+
+    if not raw:
+        return None
+    if len(raw) > MAX_LINE_LENGTH:
+        print(f"Error: file name exceeds {MAX_LINE_LENGTH} characters.")
+        return None
+    return Path(raw)
+
+
+def write_passwords(output: Path, passwords: list[str]) -> bool:
+    """Write candidates to a new UTF-8 file, one per line, without overwriting.
+
+    Reports errors (existing file, permissions, encoding) to stdout instead of
+    raising, and returns True only when the file was written successfully.
+    """
+    try:
+        # Mode "x" creates the file only if it does not already exist.
+        with output.open("x", encoding="utf-8", newline="\n") as handle:
+            for password in passwords:
+                handle.write(f"{password}\n")
+    except FileExistsError:
+        print(f"Error: output file already exists: {output}")
+        return False
+    except OSError as exc:
+        detail = exc.strerror or "unknown error"
+        print(f"Error: could not write output file: {detail}")
+        return False
+    except UnicodeError:
+        print("Error: could not encode candidates as UTF-8.")
+        return False
+    print(f"Wrote {len(passwords)} candidates to {output}.")
+    return True
+
+
+def main() -> None:
+    """Run the interactive flow: collect inputs, show candidates, optionally save."""
     values = collect_inputs()
     if not values:
         print("No values entered.")
         return
 
-    passwords = generate_passwords(values)
+    passwords, truncated = generate_passwords(values)
+    if truncated:
+        print(f"Limit reached: keeping first {MAX_PASSWORDS} unique candidates.")
+
     for password in passwords:
         print(password)
+
+    if ask_yes_no("Save these candidates to a text file? (Y/N): "):
+        output = ask_output_path()
+        if output is not None:
+            write_passwords(output, passwords)
+
 
 if __name__ == "__main__":
     main()
