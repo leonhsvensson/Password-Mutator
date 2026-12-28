@@ -10,7 +10,17 @@ The script must never be used to target other people's systems, accounts, or cre
 
 ## 2. Flowchart of the Script's Logic
 
-![Flowchart of the Password-Mutator script logic](password-mutator-flowchart.png)
+```mermaid
+flowchart TD
+    A[Check the environment] --> B[Read and validate input]
+    B --> C[Generate unique candidates within the limit]
+    C --> D[Print results]
+    D --> E{Save results?}
+    E -->|No| F[Finish without saving]
+    E -->|Yes| G[Ask for a file name]
+    G -->|Blank| H[Cancel saving]
+    G -->|Provided| I[Try to create a new file]
+```
 
 In text, the flow is:
 
