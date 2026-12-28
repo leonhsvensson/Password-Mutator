@@ -21,6 +21,11 @@ Instructions for agents working in this repository.
 - **Input and output limits:** enforce bounded input (line length, number of collected values) and bounded output (maximum generated candidates) so malformed or oversized input cannot exhaust memory or flood stdout. Fail or truncate gracefully with a clear message.
 - **Explicit authorization note:** keep a visible notice in the script header and `README.md` stating that the tool is for personal use or testing with written authorization only. When adding features, ensure they cannot be used to target third-party systems or accounts.
 
+## Git workflow
+
+- **No direct pushes to `main`:** agents must never commit or push directly to `main` (or force-push any branch). Work on a dedicated feature/fix branch instead.
+- **Pull requests are mandatory:** every change must be submitted through a pull request into `main` for review before merging. Do not merge your own pull request unless explicitly instructed by the user.
+
 ## Verification checklist
 
 Before finishing a change:
