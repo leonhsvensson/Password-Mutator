@@ -47,7 +47,7 @@ def collect_inputs() -> list[str]:
             print(f"Error: input line exceeds {MAX_LINE_LENGTH} characters; stopping.")
             return []
 
-        # Dela upp på kommatecken/mellanslag om du skriver flera saker på en rad
+        # Split on commas/spaces if several values are entered on one line.
         parts = [part.strip() for part in raw.replace(",", " ").split() if part.strip()]
         if len(values) + len(parts) > MAX_VALUES:
             remaining = MAX_VALUES - len(values)
@@ -68,7 +68,7 @@ def case_variants(word: str) -> list[str]:
         word.upper(),
         word.capitalize(),
     ]
-    # Bevara ordningen och ta bort dubbletter (t.ex. om "123" eller "LEON" redan matchar)
+    # Preserve order and remove duplicates (e.g. "123" or "LEON" already match).
     return list(dict.fromkeys(variants))
 
 
