@@ -63,6 +63,9 @@ python3 password-mutator.py --help
 
 # Show the unique candidate count in addition to the candidates
 python3 password-mutator.py --stats
+
+# Generate candidates without printing them, then save to a file
+python3 password-mutator.py --quiet
 ```
 
 Enter known words separated by spaces or commas, one or more lines, and press Enter on an **empty line** to finish. Candidates are then printed to stdout, one per line. Example session:
@@ -87,9 +90,10 @@ Input is bounded to 200 characters per line and 50 collected values; output is c
 | Option | Description |
 | --- | --- |
 | `-h`, `--help` (also accepted as `-help`) | Print the usage message and available options, then exit immediately without reading any input. |
-| `--stats` | After printing the candidates, write `Total unique candidates: N` to **stderr**. The number reflects the deduplicated, capped list and is not written into a saved file. |
+| `--stats` | After printing the candidates (or after generation in `--quiet` mode), write `Total unique candidates: N` to **stderr**. The number reflects the deduplicated, capped list and is not written into a saved file. |
+| `--quiet` | Do not print candidate passwords to the terminal. Instead, after generation, prompt directly for a destination file name and save the candidates only if you provide one (press Enter to cancel). Entered values are never stored. |
 
-There are no other command-line flags. All other choices are made through the interactive prompts: entering the known words, answering `Y/N` to the save question, and optionally providing a destination file name (press Enter to cancel). Nothing is written to disk unless you explicitly choose to save, and the entered values are never stored.
+There are no other command-line flags. All other choices are made through the interactive prompts: entering the known words, answering `Y/N` to the save question (when not using `--quiet`), and optionally providing a destination file name (press Enter to cancel). Nothing is written to disk unless you explicitly choose to save, and the entered values are never stored.
 
 ## 5. Screenshot or Video of the Script Running
 
