@@ -111,7 +111,7 @@ def ask_yes_no(prompt: str) -> bool:
 def ask_output_path() -> Path | None:
     """Ask for the destination file name, or return None to cancel / on bad input."""
     try:
-        raw = input("File name (press Enter to cancel): ").strip()
+        raw = input("File name to save candidates (press Enter to cancel): ").strip()
     except EOFError:
         return None
 
@@ -159,7 +159,11 @@ def main() -> None:
     )
     parser.add_argument(
         "--stats", action="store_true",
-        help="report the number of unique candidates printed to the terminal",
+        help="report the number of unique candidates generated",
+    )
+    parser.add_argument(
+        "--quiet", action="store_true",
+        help="do not print candidates; prompt to save them to a file instead",
     )
     args = parser.parse_args()
     check_environment()
@@ -171,14 +175,23 @@ def main() -> None:
     if truncated:
         print(f"Limit reached: keeping first {MAX_PASSWORDS} unique candidates.")
 
-    for password in passwords:
-        print(password)
+    if not args.quiet:
+        for password in passwords:
+            print(password)
 
     if args.stats:
         sys.stdout.flush()
         print(f"Total unique candidates: {len(passwords)}", file=sys.stderr)
 
     if not passwords:
+        return
+
+    if args.quiet:
+        output = ask_output_path()
+        if output is None:
+            print("Save cancelled.")
+            return
+        write_passwords(output, passwords)
         return
 
     if ask_yes_no("Save these candidates to a text file? (Y/N): "):
